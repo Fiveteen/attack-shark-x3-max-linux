@@ -177,15 +177,16 @@ struct SelectedTarget {
 }
 
 fn select_target(devices: &[EnumeratedDevice]) -> Option<SelectedTarget> {
-    let has_wired = devices
+    let wired_pid = devices
         .iter()
-        .any(|d| d.vendor_id == VENDOR_ID && d.product_id == PRODUCT_ID_WIRED);
+        .find(|d| d.vendor_id == VENDOR_ID && WIRED_PRODUCT_IDS.contains(&d.product_id))
+        .map(|d| d.product_id);
     let has_wireless = devices
         .iter()
         .any(|d| d.vendor_id == VENDOR_ID && d.product_id == PRODUCT_ID_24G);
 
-    let (pid, connection_type) = if has_wired {
-        (PRODUCT_ID_WIRED, ConnectionType::WiredUsb)
+    let (pid, connection_type) = if let Some(pid) = wired_pid {
+        (pid, ConnectionType::WiredUsb)
     } else if has_wireless {
         (PRODUCT_ID_24G, ConnectionType::Wireless24G)
     } else {
@@ -680,6 +681,27 @@ mod tests {
 
         assert!(receiver_handle.writes.borrow().is_empty(), "must not send wired burst to 2.4G receiver");
         assert_eq!(wired_handle.writes.borrow().len(), 5, "all 5 burst reports must go to wired USB");
+    }
+
+    #[test]
+    fn wired_x3_max_pid_201c_is_recognized_as_wired_usb() {
+        let state = Rc::new(RefCell::new(SharedMockState::default()));
+        let wired_handle = MockHandleState::new("wired-x3-max");
+
+        {
+            let mut s = state.borrow_mut();
+            s.devices = vec![
+                dev_entry(PRODUCT_ID_24G, 2, CONFIG_USAGE_PAGE, "/dev/hidraw9"),
+                dev_entry(PRODUCT_ID_WIRED_X3_MAX, 2, CONFIG_USAGE_PAGE, "/dev/hidraw2"),
+            ];
+            s.open_results
+                .insert(CString::new("/dev/hidraw2").unwrap(), vec![Ok(wired_handle.clone())]);
+        }
+
+        let mut mgr = DeviceManager::with_backend(Box::new(MockBackend(state)));
+        assert_eq!(mgr.refresh_connection(), ConnectionType::WiredUsb);
+        mgr.send_burst(&sample_burst()).unwrap();
+        assert_eq!(wired_handle.writes.borrow().len(), 5);
     }
 
     #[test]

@@ -251,7 +251,7 @@ impl eframe::App for AttackSharkApp {
             .show(ctx, |ui| {
                 let total_w = ui.available_width();
                 let col_gap = 18.0;
-                let panel_w = 262.0; // Exact width of side panels
+                let panel_w = 290.0; // Wide enough for 8 DPI columns (MS_5)
                 let content_w = panel_w * 2.0 + 380.0 + col_gap * 2.0;
                 let margin_x = ((total_w - content_w) / 2.0).max(12.0);
 
@@ -353,6 +353,10 @@ impl eframe::App for AttackSharkApp {
                     self.set_status(format!("Macro upload error: {}", e));
                 }
             }
+        }
+
+        if let Some(msg) = self.profiles_panel.feedback.take() {
+            self.set_status(msg);
         }
 
         if profile_switched {

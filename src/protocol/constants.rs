@@ -1,8 +1,10 @@
-//! USB and HID Protocol constants for Attack Shark X3 (Beken 2.4G OEM family).
+//! USB and HID Protocol constants for Attack Shark X3 / X3 Max (Beken 2.4G OEM family).
 
 pub const VENDOR_ID: u16 = 0x1D57;
 pub const PRODUCT_ID_24G: u16 = 0xFA60;
 pub const PRODUCT_ID_WIRED: u16 = 0xFA61;
+pub const PRODUCT_ID_WIRED_X3_MAX: u16 = 0x201C;
+pub const WIRED_PRODUCT_IDS: [u16; 2] = [PRODUCT_ID_WIRED, PRODUCT_ID_WIRED_X3_MAX];
 
 /// Configuration collection usage page (MI_02 COL04)
 pub const CONFIG_USAGE_PAGE: u16 = 0x000B;
@@ -47,18 +49,22 @@ pub const CHECK_OFFSET_BUTTONS: usize = 57;
 
 pub const PROFILE_INDEX: u8 = 0x01;
 
-/// Sensor limits
+/// Sensor limits (PAW3950 Max / MS_5)
 pub const DPI_MIN: u32 = 50;
-pub const DPI_MAX: u32 = 26000;
+pub const DPI_SPLIT: u32 = 30000;
+pub const DPI_MAX: u32 = 42000;
 pub const DPI_STEP: u32 = 50;
+pub const DPI_HIGH_STEP: u32 = 100;
+pub const DPI_SLIDER_MAX: u32 = 720;
 pub const DPI_SLOTS: usize = 8;
 pub const DEFAULT_ENABLED_STAGES: usize = 6;
 
-/// Lift-off distance options
+/// Lift-off distance options (PAW3950 Max supports 0.7 mm, 1 mm, and 2 mm)
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum LiftOffDistance {
     OneMm = 0x00,
     TwoMm = 0x01,
+    ZeroSevenMm = 0x02,
 }
 
 impl Default for LiftOffDistance {

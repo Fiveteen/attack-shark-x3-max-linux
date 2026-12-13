@@ -8,7 +8,9 @@ use attack_shark_x3::protocol::{
     macro_upload::{DeviceMacro, MacroEvent},
     polling::{build_commit_report, build_polling_report},
     power::{build_power_report, PowerConfig},
-    sensor::{build_sensor_report, dpi_to_raw, raw_to_dpi, SensorConfig},
+    sensor::{
+        build_sensor_report, dpi_to_raw, dpi_to_raw_ms5, raw_to_dpi, raw_to_dpi_ms5, SensorConfig,
+    },
     ApplyBurst,
 };
 
@@ -308,4 +310,41 @@ fn test_apply_burst_assembly() {
     assert_eq!(burst.power[0], REPORT_POWER);
     assert_eq!(burst.polling[0], REPORT_POLLING);
     assert_eq!(burst.buttons[0], REPORT_BUTTONS);
+}
+
+#[test]
+fn test_ms5_high_dpi_and_lod_07mm() {
+    // Low/mid range up to 30,000 DPI uses step 50 and double_flag = false
+    let (raw_30k, dbl_30k) = dpi_to_raw_ms5(30000).unwrap();
+    assert_eq!(raw_30k, 599);
+    assert!(!dbl_30k);
+    assert_eq!(raw_to_dpi_ms5(raw_30k, dbl_30k), 30000);
+
+    // High range 30,100..=42,000 DPI uses step 100 and double_flag = true
+    let (raw_32k, dbl_32k) = dpi_to_raw_ms5(32000).unwrap();
+    assert_eq!(raw_32k, 319); // 0x013F
+    assert!(dbl_32k);
+    assert_eq!(raw_to_dpi_ms5(raw_32k, dbl_32k), 32000);
+
+    let (raw_42k, dbl_42k) = dpi_to_raw_ms5(42000).unwrap();
+    assert_eq!(raw_42k, 419); // 0x01A3
+    assert!(dbl_42k);
+    assert_eq!(raw_to_dpi_ms5(raw_42k, dbl_42k), 42000);
+
+    let mut config = SensorConfig::default();
+    config.lod = LiftOffDistance::ZeroSevenMm;
+    config.ripple_control = true;
+    config.enabled_mask = Some(0xFF);
+    let report = build_sensor_report(&config).unwrap();
+
+    // Byte 3: (0x02 << 4) | 0x01 = 0x21
+    assert_eq!(report[3], 0x21);
+    // Byte 5: enabled stage mask
+    assert_eq!(report[5], 0xFF);
+    // Byte 6: stages 6 & 7 (32000 & 42000) have double_flag set -> 0b1100_0000 = 0xC0
+    assert_eq!(report[6], 0xC0);
+    // Stage 7 (42000 -> 419 = 0x01A3)
+    assert_eq!(report[15], 0xA3);
+    assert_eq!(report[23], 0x01);
+    assert!(verify_checksum(&report, CHECK_OFFSET_SENSOR));
 }

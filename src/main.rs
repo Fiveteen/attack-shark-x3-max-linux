@@ -14,11 +14,11 @@ fn main() -> Result<()> {
         )
         .init();
 
-    info!("Starting Attack Shark X3 configuration tool v{}", env!("CARGO_PKG_VERSION"));
+    info!("Starting Attack Shark X3 Max configuration tool v{}", env!("CARGO_PKG_VERSION"));
 
     let icon_data = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icons/icon.png")).ok();
     let mut viewport = eframe::egui::ViewportBuilder::default()
-        .with_title("Attack Shark X3")
+        .with_title("Attack Shark X3 Max")
         .with_app_id("attack-shark-x3")
         .with_decorations(true)
         .with_inner_size(Vec2::new(1127.0, 760.0))
@@ -38,7 +38,7 @@ fn main() -> Result<()> {
     };
 
     eframe::run_native(
-        "Attack Shark X3",
+        "Attack Shark X3 Max",
         native_options,
         Box::new(|cc| Ok(Box::new(AttackSharkApp::new(cc)))),
     )

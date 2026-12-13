@@ -1,31 +1,38 @@
-# Attack Shark X3 — Native Linux Driver & GUI
+# Attack Shark X3 Max — Native Linux Driver & GUI
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Rust](https://img.shields.io/badge/Rust-1.90+-orange.svg)](https://www.rust-lang.org/)
 [![Platform](https://img.shields.io/badge/Platform-Linux%20(Wayland%20%2F%20X11)-blue.svg)]()
 
-A native, independent, and open-source **Rust** implementation for complete configuration of the **Attack Shark X3** mouse on Linux, without relying on Wine or proprietary Windows software.
+Patched fork of [`enthonyaraujo/attacksharkx3-linux`](https://github.com/enthonyaraujo/attacksharkx3-linux) with full **Attack Shark X3 Max (MS_5 / PAW3950 Max)** support on Linux, without relying on Wine or proprietary Windows software.
 
 
 ![preview](docs/preview.png)
 
 ---
 
-## Features
+## Features (X3 Max / MS_5 Fork)
 
-- **DPI Configuration**:
-  - DPI stages adjustment (50 to 26,000 DPI in steps of 50).
-  - Enable/disable and active stage selection.
-  - Individual RGB color indicators for each DPI level.
-- **Performance and Sensor (PixArt PAW3395)**:
+- **DPI Configuration (8 Stages, up to 42,000 DPI)**:
+  - 8 DPI stages with piecewise PAW3950 Max scaling:
+    - `50 – 30,000 DPI` in steps of `50`
+    - `30,100 – 42,000 DPI` in steps of `100` (`dpi_double_flag` bitmask in Report `0x04`)
+  - Enable/disable individual stages and select the active stage.
+  - Individual RGB color indicators for each of the 8 DPI stages.
+  - Reset DPI defaults and Export/Import profile backups (`~/.config/attack-shark-x3/exports/`).
+- **Performance and Sensor (PixArt PAW3950 Max / MS_5)**:
   - Polling rate: 125 Hz, 250 Hz, 500 Hz, and 1000 Hz.
     Applying settings over 2.4 GHz takes about 2.5 seconds to allow the receiver
     to process the configuration reports; mouse input keeps its selected rate.
-  - Lift-Off Distance (LOD): 1 mm and 2 mm.
+  - Lift-Off Distance (LOD): **0.7 mm**, **1 mm**, and **2 mm**.
   - Button response time (Debounce): 2 to 50 ms.
   - Ripple Control (On/Off).
   - Angle Snapping (On/Off).
   - Motion Sync (On/Off).
+- **Hardware Connection Support**:
+  - 2.4 GHz wireless receiver (`1d57:fa60`)
+  - Wired USB Attack Shark X3 Max (`1d57:201c`) and Attack Shark X3 (`1d57:fa61`)
+  - Udev rules (`70-attack-shark-x3.rules`) include all three PIDs (`fa60`, `fa61`, `201c`).
 - **Power Management**:
   - Sleep time: 0.5 to 30 minutes.
   - Deep sleep time: 1 to 60 minutes.

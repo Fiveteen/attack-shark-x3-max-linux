@@ -1,6 +1,7 @@
 //! Left column: Profile management and Power / Battery display panel matching original Windows driver.
 
 use eframe::egui::{self, Color32, Pos2, Rect, Rounding, Stroke, Vec2};
+use crate::config::AppConfig;
 use crate::device::ConnectionType;
 use crate::gui::theme::*;
 use crate::profiles::ProfileManager;
@@ -10,6 +11,7 @@ pub struct ProfilesPanel {
     pub is_expanded_profiles: bool,
     pub is_expanded_power: bool,
     pub editing_name: Option<String>,
+    pub feedback: Option<String>,
 }
 
 impl Default for ProfilesPanel {
@@ -18,6 +20,7 @@ impl Default for ProfilesPanel {
             is_expanded_profiles: true,
             is_expanded_power: true,
             editing_name: None,
+            feedback: None,
         }
     }
 }
@@ -42,6 +45,27 @@ impl ProfilesPanel {
                 .rounding(4.0)
                 .stroke(Stroke::new(1.0_f32, COLOR_BORDER))
                 .show(ui, |ui| {
+                    let active_p = profiles.active_profile();
+                    let active_stage = active_p.sensor.active_stage;
+                    let active_dpi = active_p
+                        .sensor
+                        .dpi_stages
+                        .get(active_stage)
+                        .copied()
+                        .unwrap_or(800);
+                    let active_hz = active_p.polling_rate as u16;
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "Active Stage {}: {} DPI | {} Hz",
+                            active_stage + 1,
+                            active_dpi,
+                            active_hz
+                        ))
+                        .size(10.5)
+                        .color(COLOR_TEXT_SECONDARY),
+                    );
+                    ui.add_space(4.0);
+
                     // Deep black profile box
                     let list_h = 100.0;
                     egui::Frame::none()
@@ -71,7 +95,6 @@ impl ProfilesPanel {
 
                                         let painter = ui.painter_at(rect);
                                         if is_active {
-                                            // Red border and subtle dark red gradient fill matching button_2.png
                                             painter.rect_filled(
                                                 rect,
                                                 Rounding::same(2.0),
@@ -138,18 +161,58 @@ impl ProfilesPanel {
                         }
 
                         // 4. Export
-                        if make_btn(ui, "📤", "Export profile").clicked() {
-                            // Quick export feedback
+                        if make_btn(
+                            ui,
+                            "📤",
+                            "Export active profile to ~/.config/attack-shark-x3/exports/",
+                        )
+                        .clicked()
+                        {
+                            match AppConfig::export_profile(profiles.active_profile()) {
+                                Ok(path) => {
+                                    let name = path
+                                        .file_name()
+                                        .and_then(|s| s.to_str())
+                                        .unwrap_or("profile.json");
+                                    self.feedback = Some(format!("Exported {name}"));
+                                }
+                                Err(_) => {
+                                    self.feedback = Some("Export write failed".to_string());
+                                }
+                            }
                         }
 
                         // 5. Import
-                        if make_btn(ui, "📥", "Import profile").clicked() {
-                            // Quick import feedback
+                        if make_btn(
+                            ui,
+                            "📥",
+                            "Import profile from ~/.config/attack-shark-x3/exports/",
+                        )
+                        .clicked()
+                        {
+                            match AppConfig::import_latest_profile() {
+                                Ok((mut imported, path)) => {
+                                    let idx = profiles.profiles.len() + 1;
+                                    imported.id = format!("profile_{idx}");
+                                    profiles.profiles.push(imported);
+                                    profiles.active_index = profiles.profiles.len() - 1;
+                                    let name = path
+                                        .file_name()
+                                        .and_then(|s| s.to_str())
+                                        .unwrap_or("profile.json");
+                                    self.feedback = Some(format!("Imported {name}"));
+                                    *on_profile_changed = true;
+                                }
+                                Err(e) => {
+                                    self.feedback = Some(e.to_string());
+                                }
+                            }
                         }
 
                         // 6. Reset
                         if make_btn(ui, "↺", "Reset active profile to defaults").clicked() {
                             profiles.reset_active();
+                            self.feedback = Some("Profile reset to defaults".to_string());
                             *on_profile_changed = true;
                         }
                     });
@@ -204,30 +267,25 @@ impl ProfilesPanel {
                             Vec2::new(shell_w, shell_h),
                         );
 
-                        // Outer dark background and stroke
                         painter.rect_filled(body_rect, Rounding::same(3.0), Color32::from_rgb(0x18, 0x18, 0x18));
                         painter.rect_stroke(body_rect, Rounding::same(3.0), Stroke::new(1.5_f32, Color32::from_rgb(0x44, 0x44, 0x44)));
 
-                        // Battery positive terminal nipple on right
                         let tip_rect = Rect::from_min_size(
                             Pos2::new(bat_rect.min.x + shell_w + 1.0, bat_rect.min.y + 9.0),
                             Vec2::new(4.5, 16.0),
                         );
                         painter.rect_filled(tip_rect, Rounding::same(1.5), Color32::from_rgb(0x44, 0x44, 0x44));
 
-                        // Inner colored fill based on percentage
                         let inner_margin = 3.0;
                         let max_fill_w = (shell_w - inner_margin * 2.0).max(1.0);
                         let fill_h = shell_h - inner_margin * 2.0;
                         let fill_w = (max_fill_w * (fill_pct as f32 / 100.0)).clamp(0.0, max_fill_w);
 
-                        // Paint gradient slices
                         if fill_w > 0.0 {
                             let slice_count = 16;
                             let slice_w = fill_w / slice_count as f32;
                             for s in 0..slice_count {
                                 let frac = (s as f32) / (slice_count as f32);
-                                // Gradient: Red -> Orange -> Yellow -> Green
                                 let color = if frac < 0.4 {
                                     Color32::from_rgb(
                                         230,
@@ -261,7 +319,6 @@ impl ProfilesPanel {
 
                         ui.add_space(6.0);
 
-                        // Battery Percentage / Charging Text
                         ui.label(
                             egui::RichText::new(label_text)
                                 .size(14.0)

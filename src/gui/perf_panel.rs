@@ -65,7 +65,7 @@ impl PerfPanel {
                         ] {
                             let is_selected = *polling_rate == rate;
                             let btn = ui.add_sized(
-                                Vec2::new(52.0, 22.0),
+                                Vec2::new(56.0, 22.0),
                                 egui::Button::new(
                                     egui::RichText::new(format!("{}Hz", rate as u16))
                                         .color(if is_selected { Color32::WHITE } else { COLOR_TEXT_SECONDARY })
@@ -92,7 +92,13 @@ impl PerfPanel {
                 .stroke(Stroke::new(1.0_f32, COLOR_BORDER))
                 .show(ui, |ui| {
                     ui.label(
-                        egui::RichText::new("PAW3395 Optical Sensor (26,000 DPI, 650 IPS, 50G)")
+                        egui::RichText::new("Attack Shark X3 Max (MS_5)")
+                            .color(COLOR_TEXT_PRIMARY)
+                            .size(11.5)
+                            .strong(),
+                    );
+                    ui.label(
+                        egui::RichText::new("PAW3950 Max Optical Sensor (42,000 DPI, 750 IPS, 50G)")
                             .color(COLOR_TEXT_SECONDARY)
                             .size(11.0),
                     );
@@ -153,7 +159,7 @@ impl PerfPanel {
                 });
         }
 
-        // 4. Lift Of Distance
+        // 4. Lift Of Distance (0.7 mm, 1 mm, 2 mm for PAW3950 Max)
         collapsible_section_header(ui, "Lift Of Distance", &mut self.expanded_lod);
         if self.expanded_lod {
             egui::Frame::none()
@@ -163,6 +169,10 @@ impl PerfPanel {
                 .stroke(Stroke::new(1.0_f32, COLOR_BORDER))
                 .show(ui, |ui| {
                     ui.horizontal(|ui| {
+                        if ui.radio(sensor.lod == LiftOffDistance::ZeroSevenMm, "0.7 mm").clicked() {
+                            sensor.lod = LiftOffDistance::ZeroSevenMm;
+                            *pending_apply = true;
+                        }
                         if ui.radio(sensor.lod == LiftOffDistance::OneMm, "1 mm").clicked() {
                             sensor.lod = LiftOffDistance::OneMm;
                             *pending_apply = true;

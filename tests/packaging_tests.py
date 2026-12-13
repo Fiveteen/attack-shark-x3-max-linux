@@ -76,8 +76,10 @@ class PackagingTests(unittest.TestCase):
         self.assertNotIn('MODE="0666"', contents)
         self.assertIn('"fa60"', contents)
         self.assertIn('"fa61"', contents)
+        self.assertIn('"201c"', contents)
         self.assertIn('KERNELS=="*1D57:FA60*"', contents)
         self.assertIn('KERNELS=="*1D57:FA61*"', contents)
+        self.assertIn('KERNELS=="*1D57:201C*"', contents)
 
     def test_deb_postinstall_refreshes_devices_without_manual_commands(self):
         control, _ = self.deb_archives()

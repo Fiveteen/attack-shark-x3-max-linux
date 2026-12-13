@@ -1,12 +1,12 @@
 [Desktop Entry]
-Name=Attack Shark X3
-Comment=Configuration utility for Attack Shark X3 gaming mouse
+Name=Attack Shark X3 Max
+Comment=Configuration utility for Attack Shark X3 / X3 Max gaming mouse
 GenericName=Mouse Configuration
 Exec=attack-shark-x3
 Icon=attack-shark-x3
 Terminal=false
 Type=Application
 Categories=Settings;HardwareSettings;
-Keywords=mouse;gaming;dpi;attack;shark;x3;hid;
+Keywords=mouse;gaming;dpi;attack;shark;x3;x3max;paw3950;hid;
 StartupWMClass=attack-shark-x3
 StartupNotify=true

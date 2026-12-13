@@ -1,6 +1,8 @@
 # Apply before 73-seat-late.rules so logind grants the active local user access.
-# Attack Shark X3: receiver (fa60) and wired USB (fa61), via USB or HID/uhid parent.
+# Attack Shark X3 / X3 Max: receiver (fa60), wired X3 (fa61), wired X3 Max (201c), via USB or HID/uhid parent.
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa60", MODE="0660", TAG+="uaccess"
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa61", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="201c", MODE="0660", TAG+="uaccess"
 SUBSYSTEM=="hidraw", KERNELS=="*1D57:FA60*", MODE="0660", TAG+="uaccess"
 SUBSYSTEM=="hidraw", KERNELS=="*1D57:FA61*", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="hidraw", KERNELS=="*1D57:201C*", MODE="0660", TAG+="uaccess"
