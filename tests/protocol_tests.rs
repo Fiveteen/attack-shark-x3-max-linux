@@ -214,6 +214,20 @@ fn test_battery_status_parsing() {
     assert_eq!(BatteryStatus::parse(&[0x03, 0x10, 0xFF, 0xFF, 0x00]), None);
     assert_eq!(BatteryStatus::parse(&[0x03, 0x10, 0x40, 0x01, 0x00]), None);
     assert_eq!(BatteryStatus::parse(&[0x03, 0x10, 0x40, 0x01, 0x0B]), None);
+
+    // X3 Max (PAW3950 Max / MS_5) direct percentage frames: `03 4E 40 <awake> <pct>`
+    let x3_max_76 = BatteryStatus::parse(&[0x03, 0x4E, 0x40, 0x01, 0x4C]).unwrap();
+    assert_eq!(x3_max_76.percentage, 76);
+    assert_eq!(x3_max_76.level, 8);
+    assert!(!x3_max_76.is_sleeping);
+
+    let x3_max_sleep = BatteryStatus::parse(&[0x03, 0x4E, 0x40, 0x00, 0x09]).unwrap();
+    assert_eq!(x3_max_sleep.percentage, 9);
+    assert_eq!(x3_max_sleep.level, 1);
+    assert!(x3_max_sleep.is_sleeping);
+
+    assert_eq!(BatteryStatus::parse(&[0x03, 0x4E, 0x40, 0x01, 0x65]), None);
+    assert_eq!(BatteryStatus::parse(&[0x03, 0x4E, 0x50, 0x00, 0x04]), None);
 }
 
 #[test]
