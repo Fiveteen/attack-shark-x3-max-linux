@@ -69,10 +69,14 @@ writes, not the frequency of mouse input events. Macro-upload pacing is separate
 
 ## 5. Battery & Status Reporting (Report `0x03`)
 - Received on Usage Page `0x000A` (endpoint `0x83`) as 5-byte unsolicited input reports:
-  - **Battery / Sleep status** (sent every ~2 s over 2.4 GHz): `03 10 40 <awake> <level>`
+  - **Battery / Sleep status on Attack Shark X3** (sent every ~2 s over 2.4 GHz): `03 10 40 <awake> <level>`
     - `buf[1..=2]` (`0x10 0x40`, LE `0x4010`): battery/sleep status event opcode (constant `0x40`, not a voltage reading).
     - `buf[3]`: `0x00` = device asleep, non-zero (`0x01`) = awake.
     - `buf[4]`: discrete charge level `1..=10` representing `10%..=100%` in 10% steps (`level * 10`, e.g. `0x06` = 60%).
+  - **Battery / Sleep status on Attack Shark X3 Max (PAW3950 Max / MS_5)**: `03 4E 40 <awake> <percentage>`
+    - `buf[1] = 0x4E`, `buf[2] = 0x40`: X3 Max status opcode.
+    - `buf[3]`: `0x00` = device asleep, non-zero (`0x01`) = awake.
+    - `buf[4]`: direct battery percentage `1..=100` (1% granularity, e.g. `0x4C` = 76%).
   - **Config write ACK**: `03 10 50 00 <report_id>` (`0x5010` LE).
   - **Config write NACK / error**: `03 10 ff ff 00`.
-- Over wired USB (`PID 0xFA61`), the mouse does not emit `03 10 40 ...` battery reports; the official software displays `"Charging..."`.
+- Over wired USB (`PID 0xFA61` / `0x201C`), the mouse does not emit `03 .. 40 ...` battery reports; the official software displays `"Charging..."`.

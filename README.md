@@ -36,7 +36,11 @@ Patched fork of [`enthonyaraujo/attacksharkx3-linux`](https://github.com/enthony
 - **Power Management**:
   - Sleep time: 0.5 to 30 minutes.
   - Deep sleep time: 1 to 60 minutes.
-  - Real-time battery level and voltage reading via HID.
+  - Real-time wireless battery reading via HID (`1%` granularity on X3 Max `03 4E 40 ...`, `10%` steps on X3 `03 10 40 ...`).
+- **Native Desktop Battery Widget Integration (`attack-shark-x3-battery`)**:
+  - Lightweight background daemon + `systemd --user` service (`attack-shark-x3-battery.service`) that bridges wireless HID battery reports into a virtual `/dev/uhid` mouse battery device.
+  - Exposes the mouse natively in **UPower** and desktop power widgets (such as **KDE Plasma** Power & Battery) with a mouse icon and live percentage, without intercepting real mouse input.
+  - Automatically hides the virtual battery when connected over USB cable, when the receiver is unplugged, or after `--stale-timeout-secs` (default `180s`) of silence.
 - **Button Remapping**:
   - Individual configuration of the 5 physical buttons (Left Click, Right Click, Middle Click, Forward, and Back).
   - Multimedia functions, web navigation, DPI cycling, and custom shortcuts (key combinations).
@@ -94,6 +98,14 @@ cargo build --release --locked
 ./target/release/attack-shark-x3
 ```
 
+To also run the native desktop battery monitor (UPower / KDE Plasma widget):
+
+```bash
+systemctl --user enable --now attack-shark-x3-battery.service
+```
+
+*(If running directly from source without installing the package, run `./target/release/attack-shark-x3-battery` or install the binary + `packaging/systemd/attack-shark-x3-battery.service` into `~/.config/systemd/user/`.)*
+
 A source checkout can install permissions using `bash scripts/install-udev.sh`.
 This developer step is already handled by the distributed native packages and
 the AppImage's first-run setup.
@@ -117,6 +129,7 @@ attacksharkx3-linux/
 │   └── compatibility.md        # Compatibility with distros and environments
 ├── packaging/
 │   ├── udev/                   # Udev rules (70-attack-shark-x3.rules)
+│   ├── systemd/                # User systemd service (attack-shark-x3-battery.service)
 │   ├── desktop/                # .desktop shortcut for system menu
 │   ├── deb/                    # Script to generate .deb package
 │   ├── rpm/                    # Spec file to generate .rpm package
@@ -124,9 +137,13 @@ attacksharkx3-linux/
 ├── scripts/
 │   └── install-udev.sh         # Helper script for installing permissions
 ├── src/
-│   ├── main.rs                 # Executable entry point
+│   ├── main.rs                 # GUI executable entry point (attack-shark-x3)
+│   ├── bin/
+│   │   └── attack-shark-x3-battery.rs  # Background UHID battery daemon
 │   ├── lib.rs                  # Reusable Rust library
 │   ├── app.rs                  # Main eframe application loop
+│   ├── battery_daemon.rs       # Wireless battery polling & lifecycle state machine
+│   ├── uhid_battery.rs         # Virtual /dev/uhid mouse battery device for UPower
 │   ├── protocol/               # Encoding and decoding of HID packets
 │   │   ├── constants.rs
 │   │   ├── checksum.rs         # 16-bit big-endian checksum calculation
@@ -135,7 +152,7 @@ attacksharkx3-linux/
 │   │   ├── polling.rs          # Report 0x06 (Polling rate)
 │   │   ├── buttons.rs          # Report 0x08 (18-slot mapping)
 │   │   ├── macro_upload.rs     # Report 0x09 (Macro block upload)
-│   │   └── battery.rs          # Report 0x03 (Battery/voltage reading)
+│   │   └── battery.rs          # Report 0x03 (Battery/sleep status reading)
 │   ├── device/                 # HID detection and communication via hidapi
 │   ├── dpi/                    # Business rules and DPI validation
 │   ├── buttons/                # Button actions and remapping
