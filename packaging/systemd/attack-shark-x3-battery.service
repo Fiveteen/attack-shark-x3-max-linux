@@ -1,0 +1,12 @@
+[Unit]
+Description=Attack Shark X3 / X3 Max Battery Monitor (UHID -> UPower)
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/attack-shark-x3-battery
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

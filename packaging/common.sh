@@ -32,6 +32,12 @@ stage_files() {
     local stage="$1"
     mkdir -p "${stage}"
     install -Dm755 "${BINARY}" "${stage}/usr/bin/attack-shark-x3"
+    local battery_bin
+    battery_bin="$(dirname "${BINARY}")/attack-shark-x3-battery"
+    if [[ -x "${battery_bin}" ]]; then
+        install -Dm755 "${battery_bin}" "${stage}/usr/bin/attack-shark-x3-battery"
+        install -Dm644 "${PROJECT_ROOT}/packaging/systemd/attack-shark-x3-battery.service" "${stage}/usr/lib/systemd/user/attack-shark-x3-battery.service"
+    fi
     install -Dm644 "${PROJECT_ROOT}/packaging/desktop/attack-shark-x3.desktop" "${stage}/usr/share/applications/attack-shark-x3.desktop"
     install -Dm644 "${PROJECT_ROOT}/assets/icons/icon.png" "${stage}/usr/share/icons/hicolor/256x256/apps/attack-shark-x3.png"
     install -Dm644 "${PROJECT_ROOT}/packaging/udev/${RULE_NAME}" "${stage}/usr/lib/udev/rules.d/${RULE_NAME}"

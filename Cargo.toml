@@ -3,12 +3,20 @@ name = "attack-shark-x3"
 version = "1.0.4"
 edition = "2021"
 authors = ["Enthony <contact@example.com>"]
-description = "Native Linux configuration driver and GUI for the Attack Shark X3 / X3 Max gaming mouse"
+description = "Native Linux configuration driver, GUI, and UPower/UHID battery daemon for the Attack Shark X3 / X3 Max gaming mouse"
 license = "MIT"
 repository = "https://github.com/Fiveteen/attack-shark-x3-max-linux"
 readme = "README.md"
 keywords = ["attack-shark", "mouse", "hid", "driver", "linux"]
 categories = ["hardware-support", "gui"]
+
+[[bin]]
+name = "attack-shark-x3"
+path = "src/main.rs"
+
+[[bin]]
+name = "attack-shark-x3-battery"
+path = "src/bin/attack-shark-x3-battery.rs"
 
 [dependencies]
 eframe = { version = "0.29", default-features = false, features = [

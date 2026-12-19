@@ -1,6 +1,7 @@
 //! Attack Shark X3 Linux Library.
 
 pub mod app;
+pub mod battery_daemon;
 pub mod buttons;
 pub mod config;
 pub mod device;
@@ -11,6 +12,7 @@ mod permissions;
 pub mod profiles;
 pub mod protocol;
 pub mod tray;
+pub mod uhid_battery;
 mod window;
 
 pub use app::AttackSharkApp;
